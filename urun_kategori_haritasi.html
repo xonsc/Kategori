@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mavi Zuccaciye — Ürün Kategori Haritası</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a1628;
+    --blue: #1a3a6b;
+    --mavi: #1e5fbe;
+    --accent: #e8c96d;
+    --light: #f4f1eb;
+    --white: #ffffff;
+    --gray: #8a8a8a;
+    --border: #d0ccc2;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--light);
+    color: var(--navy);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--navy);
+    padding: 40px 60px 36px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    border-bottom: 3px solid var(--accent);
+  }
+
+  .logo-block h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: var(--white);
+    letter-spacing: -0.5px;
+  }
+
+  .logo-block h1 span { color: var(--accent); }
+
+  .logo-block p {
+    color: #8899bb;
+    font-size: 0.8rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .stats {
+    display: flex;
+    gap: 32px;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent);
+    display: block;
+  }
+
+  .stat-label {
+    color: #8899bb;
+    font-size: 0.72rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .search-bar {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 60px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+
+  .search-bar input {
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    padding: 9px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    width: 320px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-bar input:focus { border-color: var(--mavi); }
+
+  .filter-btns {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    background: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+    color: var(--navy);
+  }
+
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: var(--white);
+  }
+
+  main {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 40px 60px 80px;
+  }
+
+  .category-section {
+    margin-bottom: 52px;
+    opacity: 0;
+    transform: translateY(18px);
+    animation: fadeUp 0.45s ease forwards;
+  }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .category-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--navy);
+  }
+
+  .cat-icon {
+    font-size: 1.6rem;
+    width: 46px;
+    height: 46px;
+    background: var(--navy);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cat-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  .cat-count {
+    margin-left: auto;
+    background: var(--accent);
+    color: var(--navy);
+    font-weight: 600;
+    font-size: 0.78rem;
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 14px;
+  }
+
+  .product-card {
+    background: var(--white);
+    border-radius: 10px;
+    padding: 16px 18px;
+    border: 1.5px solid var(--border);
+    transition: all 0.2s;
+    cursor: default;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .product-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--mavi);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .product-card:hover {
+    border-color: var(--mavi);
+    box-shadow: 0 4px 20px rgba(30,95,190,0.1);
+    transform: translateY(-1px);
+  }
+
+  .product-card:hover::before { opacity: 1; }
+
+  .product-name {
+    font-weight: 500;
+    font-size: 0.88rem;
+    color: var(--navy);
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+
+  .product-price {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--mavi);
+  }
+
+  .product-source {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .source-file {
+    font-size: 0.72rem;
+    color: var(--gray);
+    font-weight: 500;
+  }
+
+  .source-page {
+    background: #eef2fb;
+    color: var(--mavi);
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+    letter-spacing: 0.3px;
+  }
+
+  .canva-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.68rem;
+    color: var(--mavi);
+    text-decoration: none;
+    margin-top: 6px;
+    opacity: 0.7;
+    transition: opacity 0.15s;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .canva-link:hover { opacity: 1; }
+
+  .copy-toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--navy);
+    color: var(--accent);
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    opacity: 0;
+    transition: all 0.25s;
+    pointer-events: none;
+    z-index: 999;
+    letter-spacing: 0.3px;
+  }
+
+  .copy-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .no-results {
+    text-align: center;
+    padding: 60px;
+    color: var(--gray);
+    font-size: 1rem;
+    display: none;
+  }
+
+  footer {
+    background: var(--navy);
+    color: #8899bb;
+    text-align: center;
+    padding: 24px;
+    font-size: 0.78rem;
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-block">
+    <h1>Mavi <span>Zuccaciye</span></h1>
+    <p>Ürün Kategori Haritası — Eski Paylaşımlar</p>
+  </div>
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-num">18</span>
+      <span class="stat-label">Tasarım</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">11</span>
+      <span class="stat-label">Kategori</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">120+</span>
+      <span class="stat-label">Ürün</span>
+    </div>
+  </div>
+</header>
+
+<div class="search-bar">
+  <input type="text" id="searchInput" placeholder="Ürün ara... (örn. Kettle, Termos, Korkmaz)">
+  <div class="filter-btns" id="filterBtns">
+    <button class="filter-btn active" onclick="filterCat('all', this)">Tümü</button>
+    <button class="filter-btn" onclick="filterCat('kettle', this)">Kettle & Çaydanlık</button>
+    <button class="filter-btn" onclick="filterCat('suturge', this)">Süpürge</button>
+    <button class="filter-btn" onclick="filterCat('sekerlik', this)">Şekerlik & Sunumluk</button>
+    <button class="filter-btn" onclick="filterCat('sabunluk', this)">Sabunluk</button>
+    <button class="filter-btn" onclick="filterCat('mixer', this)">Mixer & Stand Mixer</button>
+    <button class="filter-btn" onclick="filterCat('kahve', this)">Kahve & Cezve</button>
+    <button class="filter-btn" onclick="filterCat('tencere', this)">Tencere Seti</button>
+    <button class="filter-btn" onclick="filterCat('termos', this)">Termos</button>
+    <button class="filter-btn" onclick="filterCat('cam', this)">Cam & Bardak & Kase</button>
+    <button class="filter-btn" onclick="filterCat('borcam', this)">Borcam</button>
+    <button class="filter-btn" onclick="filterCat('epilasyon', this)">Epilasyon</button>
+  </div>
+</div>
+
+<main id="mainContent">
+
+  <!-- KETTLE & ÇAYDANLIK -->
+  <div class="category-section" data-cat="kettle" style="animation-delay:0.05s">
+    <div class="category-header">
+      <div class="cat-icon">🫖</div>
+      <span class="cat-title">Kettle & Çaydanlık</span>
+      <span class="cat-count">10 ürün</span>
+    </div>
+    <div class="product-grid">
+      <div class="product-card"><div class="product-name">Fantom Fokurdak Kettle</div><div class="product-price">1.000 TL</div><div class="product-source"><span class="source-file">28.02.2026</span><span class="source-page">Sayfa 7</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/yYeNe28StCFfK0j')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">CVS Shifa Cam Kettle</div><div class="product-price">850 TL</div><div class="product-source"><span class="source-file">28.02.2026</span><span class="source-page">Sayfa 8</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/yYeNe28StCFfK0j')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">King 4 Farklı Modlu Kettle</div><div class="product-price">1.800 TL</div><div class="product-source"><span class="source-file">28.02.2026</span><span class="source-page">Sayfa 10</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/yYeNe28StCFfK0j')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Lorenzo Kettle</div><div class="product-price">400 TL</div><div class="product-source"><span class="source-file">28.02.2026</span><span class="source-page">Sayfa 11</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/yYeNe28StCFfK0j')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">King Este Kettle</div><div class="product-price">700 TL</div><div class="product-source"><span class="source-file">28.02.2026</span><span class="source-page">Sayfa 12</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/yYeNe28StCFfK0j')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Stilevs Kettle</div><div class="product-price">1.000 TL</div><div class="product-source"><span class="source-file">28.02.2026</span><span class="source-page">Sayfa 13</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/yYeNe28StCFfK0j')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Viola Aşiret Boyu Çaydanlık</div><div class="product-price">1.650 TL</div><div class="product-source"><span class="source-file">08.03.2026</span><span class="source-page">Sayfa 7</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/mH1aKGDMnU1NtpM')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">CVS Burgaz & Renkli Çelik Kettle</div><div class="product-price">—</div><div class="product-source"><span class="source-file">CVS Robusta (katalog)</span><span class="source-page">Sayfa 5</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/iMHc3rwp6JIIzu_')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Bondy Emaye Çaydanlık</div><div class="product-price">—</div><div class="product-source"><span class="source-file">CVS Robusta (katalog)</span><span class="source-page">Sayfa 6</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/iMHc3rwp6JIIzu_')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Korkmaz Aşiret Boyu Çaydanlık</div><div class="product-price">3.300 TL</div><div class="product-source"><span class="source-file">Insta Story kopyası</span><span class="source-page">Sayfa 8</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/vQmqsiVvJ1WG5pc')">📋 Linki Kopyala</button></div>
+    </div>
+  </div>
+
+  <!-- SÜPÜRGE -->
+  <div class="category-section" data-cat="suturge" style="animation-delay:0.1s">
+    <div class="category-header">
+      <div class="cat-icon">🌀</div>
+      <span class="cat-title">Elektrik Süpürgesi</span>
+      <span class="cat-count">5 ürün</span>
+    </div>
+    <div class="product-grid">
+      <div class="product-card"><div class="product-name">Fantom Pratik-S Tekli</div><div class="product-price">2.200 TL</div><div class="product-source"><span class="source-file">27.02.2026</span><span class="source-page">Sayfa 21</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/Br1k96xf7X69SyB')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Arnica Solara Neo Kablosuz Dik Süpürge</div><div class="product-price">14.000 TL</div><div class="product-source"><span class="source-file">08.03.2026</span><span class="source-page">Sayfa 1</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/mH1aKGDMnU1NtpM')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Korkmaz Stormia Kablosuz Dikey Süpürge</div><div class="product-price">14.000 TL</div><div class="product-source"><span class="source-file">Insta Story kopyası (Korkmaz)</span><span class="source-page">Sayfa 1</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/vQmqsiVvJ1WG5pc')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Arnica Solara Neo Kablosuz Dik Süpürge</div><div class="product-price">14.000 TL</div><div class="product-source"><span class="source-file">07.03.2026</span><span class="source-page">Sayfa 1</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/Y10ZwV-QEmhKfuv')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Fantom Pluto P6000</div><div class="product-price">5.750 TL</div><div class="product-source"><span class="source-file">CVS Robusta (katalog)</span><span class="source-page">Sayfa 20</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/iMHc3rwp6JIIzu_')">📋 Linki Kopyala</button></div>
+    </div>
+  </div>
+
+  <!-- ŞEKERLİK & SUNUMLUK -->
+  <div class="category-section" data-cat="sekerlik" style="animation-delay:0.15s">
+    <div class="category-header">
+      <div class="cat-icon">🍬</div>
+      <span class="cat-title">Şekerlik & Sunumluk</span>
+      <span class="cat-count">En fazla ürün (~40 sayfa)</span>
+    </div>
+    <div class="product-grid">
+      <div class="product-card"><div class="product-name">Bambu Kapaklı Çerezlik</div><div class="product-price">500 TL</div><div class="product-source"><span class="source-file">28.02.2026</span><span class="source-page">Sayfa 9</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/yYeNe28StCFfK0j')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Şekerlik (çeşitli modeller)</div><div class="product-price">100–650 TL</div><div class="product-source"><span class="source-file">07.03.2026</span><span class="source-page">Sayfa 4–17</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/Y10ZwV-QEmhKfuv')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Efegil Şekerlik (çeşitli modeller)</div><div class="product-price">500–700 TL</div><div class="product-source"><span class="source-file">Insta Story kopyası (Efegil)</span><span class="source-page">Sayfa 1–12</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/Z4339s5U_-j6ER3')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">DRT Şekerlik</div><div class="product-price">450 TL</div><div class="product-source"><span class="source-file">Insta Story kopyası (Efegil)</span><span class="source-page">Sayfa 8</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/Z4339s5U_-j6ER3')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Efegil Sunumluk (çeşitli)</div><div class="product-price">500–650 TL</div><div class="product-source"><span class="source-file">Insta Story kopyası (Sunumluk)</span><span class="source-page">Sayfa 1–8</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/n_qBUUR4iTehFCP')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">DRT Sunumluk (çeşitli)</div><div class="product-price">400–500 TL</div><div class="product-source"><span class="source-file">Insta Story kopyası (Sunumluk)</span><span class="source-page">Sayfa 3–7</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/n_qBUUR4iTehFCP')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Sunumluk & Şekerlik (çeşitli)</div><div class="product-price">100–700 TL</div><div class="product-source"><span class="source-file">12.03.2026</span><span class="source-page">Sayfa 10–26</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/0cWje2C6-1ucJMG')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Vintage Porselen Sunumluk</div><div class="product-price">150 TL</div><div class="product-source"><span class="source-file">Perotti (Insta Story kopyası)</span><span class="source-page">Sayfa 10</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/LEgbcfKY_4TPE1m')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Şekerlik</div><div class="product-price">650 TL</div><div class="product-source"><span class="source-file">08.03.2026</span><span class="source-page">Sayfa 8</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/mH1aKGDMnU1NtpM')">📋 Linki Kopyala</button></div>
+    </div>
+  </div>
+
+  <!-- SABUNLUK -->
+  <div class="category-section" data-cat="sabunluk" style="animation-delay:0.2s">
+    <div class="category-header">
+      <div class="cat-icon">🧴</div>
+      <span class="cat-title">Sıvı Sabunluk</span>
+      <span class="cat-count">~20 ürün</span>
+    </div>
+    <div class="product-grid">
+      <div class="product-card"><div class="product-name">2'li Sabunluk (Stand ile)</div><div class="product-price">100 TL</div><div class="product-source"><span class="source-file">09.03.2026</span><span class="source-page">Sayfa 1</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/NBsq2Mm-hks8xbl')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Sıvı Sabunluk (çeşitli modeller)</div><div class="product-price">100–200 TL</div><div class="product-source"><span class="source-file">09.03.2026</span><span class="source-page">Sayfa 2–19</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/NBsq2Mm-hks8xbl')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Lavin İkili Mutfak Seti</div><div class="product-price">350 TL</div><div class="product-source"><span class="source-file">09.03.2026</span><span class="source-page">Sayfa 20</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/NBsq2Mm-hks8xbl')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Buenos Sıvı Sabunluk</div><div class="product-price">350 TL</div><div class="product-source"><span class="source-file">09.03.2026</span><span class="source-page">Sayfa 21</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/NBsq2Mm-hks8xbl')">📋 Linki Kopyala</button></div>
+    </div>
+  </div>
+
+  <!-- MIXER & STAND MIXER -->
+  <div class="category-section" data-cat="mixer" style="animation-delay:0.25s">
+    <div class="category-header">
+      <div class="cat-icon">🌪️</div>
+      <span class="cat-title">El Mikseri & Stand Mixer & Hamur Yoğurma</span>
+      <span class="cat-count">8 ürün</span>
+    </div>
+    <div class="product-grid">
+      <div class="product-card"><div class="product-name">Fakir Mixychef Stand Mixer & Hamur Yoğurma</div><div class="product-price">6.250 TL</div><div class="product-source"><span class="source-file">Insta Story kopyası (Mixer)</span><span class="source-page">Sayfa 2</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/8ac1QzOmREvZlbm')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Arzum Stand Mixer & Hamur Yoğurma</div><div class="product-price">7.000 TL</div><div class="product-source"><span class="source-file">Insta Story kopyası (Mixer)</span><span class="source-page">Sayfa 3</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/8ac1QzOmREvZlbm')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Lorenzo Stand Mixer & Hamur Yoğurma</div><div class="product-price">4.250 TL</div><div class="product-source"><span class="source-file">Insta Story kopyası (Mixer)</span><span class="source-page">Sayfa 4</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/8ac1QzOmREvZlbm')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Arnica Stand Mixer & Hamur Yoğurma</div><div class="product-price">6.250 TL</div><div class="product-source"><span class="source-file">Insta Story kopyası (Mixer)</span><span class="source-page">Sayfa 5</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/8ac1QzOmREvZlbm')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Musullu 5LT Stand Mixer & Hamur Yoğurma</div><div class="product-price">9.500 TL</div><div class="product-source"><span class="source-file">Insta Story kopyası (Mixer)</span><span class="source-page">Sayfa 6</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/8ac1QzOmREvZlbm')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Bold El Mikseri</div><div class="product-price">750 TL</div><div class="product-source"><span class="source-file">02.02.2026</span><span class="source-page">Sayfa 4</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/AFr2qoqzISHvxMz')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">CVS El Mikseri</div><div class="product-price">800 TL</div><div class="product-source"><span class="source-file">02.02.2026</span><span class="source-page">Sayfa 5</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/AFr2qoqzISHvxMz')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Philips El Mikseri</div><div class="product-price">1.750 TL</div><div class="product-source"><span class="source-file">02.02.2026</span><span class="source-page">Sayfa 6</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/AFr2qoqzISHvxMz')">📋 Linki Kopyala</button></div>
+    </div>
+  </div>
+
+  <!-- KAHVE & CEZVE -->
+  <div class="category-section" data-cat="kahve" style="animation-delay:0.3s">
+    <div class="category-header">
+      <div class="cat-icon">☕</div>
+      <span class="cat-title">Elektrikli Cezve & Kahve Makinesi</span>
+      <span class="cat-count">9 ürün</span>
+    </div>
+    <div class="product-grid">
+      <div class="product-card"><div class="product-name">CVS Elektrikli Cezve</div><div class="product-price">500 TL</div><div class="product-source"><span class="source-file">Insta Story kopyası (Mixer)</span><span class="source-page">Sayfa 16</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/8ac1QzOmREvZlbm')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Crown Elektrikli Cezve</div><div class="product-price">500 TL</div><div class="product-source"><span class="source-file">Insta Story kopyası (Mixer)</span><span class="source-page">Sayfa 17</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/8ac1QzOmREvZlbm')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Avesa Elektrikli Kızde Cezve</div><div class="product-price">600 TL</div><div class="product-source"><span class="source-file">Insta Story kopyası (Mixer)</span><span class="source-page">Sayfa 18</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/8ac1QzOmREvZlbm')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Teba Elektrikli Cezve</div><div class="product-price">300 TL</div><div class="product-source"><span class="source-file">Insta Story kopyası (Mixer)</span><span class="source-page">Sayfa 19</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/8ac1QzOmREvZlbm')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Lorenzo Kahve Makinesi</div><div class="product-price">2.000 TL</div><div class="product-source"><span class="source-file">Insta Story kopyası (Mixer)</span><span class="source-page">Sayfa 20</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/8ac1QzOmREvZlbm')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Fakir Kahve Makinesi</div><div class="product-price">2.250 TL</div><div class="product-source"><span class="source-file">Insta Story kopyası (Mixer)</span><span class="source-page">Sayfa 21</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/8ac1QzOmREvZlbm')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Arzum Okka Kahve Makinesi</div><div class="product-price">2.250 TL</div><div class="product-source"><span class="source-file">Insta Story kopyası (Mixer)</span><span class="source-page">Sayfa 22</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/8ac1QzOmREvZlbm')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">CVS Robusta Kahve ve Baharat Öğütücü</div><div class="product-price">—</div><div class="product-source"><span class="source-file">CVS Robusta (katalog)</span><span class="source-page">Sayfa 2</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/iMHc3rwp6JIIzu_')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Arzum Okka</div><div class="product-price">2.200 TL</div><div class="product-source"><span class="source-file">Perotti (Insta Story kopyası)</span><span class="source-page">Sayfa 15</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/LEgbcfKY_4TPE1m')">📋 Linki Kopyala</button></div>
+    </div>
+  </div>
+
+  <!-- TENCERE SETİ -->
+  <div class="category-section" data-cat="tencere" style="animation-delay:0.35s">
+    <div class="category-header">
+      <div class="cat-icon">🍲</div>
+      <span class="cat-title">Tencere Seti</span>
+      <span class="cat-count">10 ürün</span>
+    </div>
+    <div class="product-grid">
+      <div class="product-card"><div class="product-name">Korkmaz Stara 8 Parça Tencere Seti</div><div class="product-price">8.250 TL</div><div class="product-source"><span class="source-file">05.03.2026</span><span class="source-page">Sayfa 1</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/jccno6vvtlAmAlN')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Korkmaz Perla 9 Parça Tencere Seti</div><div class="product-price">9.500 TL</div><div class="product-source"><span class="source-file">05.03.2026</span><span class="source-page">Sayfa 3</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/jccno6vvtlAmAlN')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Korkmaz Rosanna 8 Parça Tencere Seti</div><div class="product-price">9.500 TL</div><div class="product-source"><span class="source-file">05.03.2026</span><span class="source-page">Sayfa 6</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/jccno6vvtlAmAlN')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Korkmaz Proline 8 Parça Premium Set</div><div class="product-price">11.000 TL</div><div class="product-source"><span class="source-file">05.03.2026</span><span class="source-page">Sayfa 7</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/jccno6vvtlAmAlN')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Korkmaz Erna 8 Parça Tencere Seti</div><div class="product-price">9.500 TL</div><div class="product-source"><span class="source-file">CVS Robusta (katalog)</span><span class="source-page">Sayfa 14</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/iMHc3rwp6JIIzu_')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Korkmaz Stema 15 Parça Hiper Set</div><div class="product-price">12.500 TL</div><div class="product-source"><span class="source-file">CVS Robusta (katalog)</span><span class="source-page">Sayfa 15</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/iMHc3rwp6JIIzu_')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Korkmaz Proline 14 Parça Hiper Set</div><div class="product-price">18.500 TL</div><div class="product-source"><span class="source-file">CVS Robusta (katalog)</span><span class="source-page">Sayfa 16</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/iMHc3rwp6JIIzu_')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Korkmaz Rosanna 15 Parça Hiper Set</div><div class="product-price">14.000 TL</div><div class="product-source"><span class="source-file">CVS Robusta (katalog)</span><span class="source-page">Sayfa 17</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/iMHc3rwp6JIIzu_')">📋 Linki Kopyala</button></div>
+    </div>
+  </div>
+
+  <!-- TERMOS -->
+  <div class="category-section" data-cat="termos" style="animation-delay:0.4s">
+    <div class="category-header">
+      <div class="cat-icon">🧊</div>
+      <span class="cat-title">Termos</span>
+      <span class="cat-count">8 ürün</span>
+    </div>
+    <div class="product-grid">
+      <div class="product-card"><div class="product-name">Cooker Termos</div><div class="product-price">350 TL</div><div class="product-source"><span class="source-file">27.02.2026</span><span class="source-page">Sayfa 5</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/Br1k96xf7X69SyB')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Penguen Termos</div><div class="product-price">350 TL</div><div class="product-source"><span class="source-file">27.02.2026</span><span class="source-page">Sayfa 6</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/Br1k96xf7X69SyB')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Penguen Üç Katlı Çelik Termos</div><div class="product-price">600 TL</div><div class="product-source"><span class="source-file">27.02.2026</span><span class="source-page">Sayfa 7</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/Br1k96xf7X69SyB')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Penguen Cam Termos</div><div class="product-price">450 TL</div><div class="product-source"><span class="source-file">27.02.2026</span><span class="source-page">Sayfa 15</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/Br1k96xf7X69SyB')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Cooker Çelik Termos</div><div class="product-price">900 TL</div><div class="product-source"><span class="source-file">27.02.2026</span><span class="source-page">Sayfa 16</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/Br1k96xf7X69SyB')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Feenik Termos</div><div class="product-price">1.300 TL</div><div class="product-source"><span class="source-file">27.02.2026</span><span class="source-page">Sayfa 17</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/Br1k96xf7X69SyB')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Penguen Cam Termos</div><div class="product-price">650 TL</div><div class="product-source"><span class="source-file">27.02.2026</span><span class="source-page">Sayfa 18</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/Br1k96xf7X69SyB')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Cooker 1.3L Cam Termos</div><div class="product-price">300 TL</div><div class="product-source"><span class="source-file">02.02.2026</span><span class="source-page">Sayfa 3</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/AFr2qoqzISHvxMz')">📋 Linki Kopyala</button></div>
+    </div>
+  </div>
+
+  <!-- CAM & BARDAK & KASE -->
+  <div class="category-section" data-cat="cam" style="animation-delay:0.45s">
+    <div class="category-header">
+      <div class="cat-icon">🥂</div>
+      <span class="cat-title">Cam & Bardak & Kase & Su Takımı</span>
+      <span class="cat-count">~15 ürün</span>
+    </div>
+    <div class="product-grid">
+      <div class="product-card"><div class="product-name">Paşabahçe Linka 18 Parça Su Takımı</div><div class="product-price">500 TL</div><div class="product-source"><span class="source-file">01.03.2026</span><span class="source-page">Sayfa 3</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/kJi-7k-NrfYprrV')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Rayan 18 Parça Su Takımı</div><div class="product-price">400 TL</div><div class="product-source"><span class="source-file">01.03.2026</span><span class="source-page">Sayfa 4</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/kJi-7k-NrfYprrV')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">6'lı Çay Bardağı</div><div class="product-price">200 TL</div><div class="product-source"><span class="source-file">01.03.2026</span><span class="source-page">Sayfa 5</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/kJi-7k-NrfYprrV')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">2'li Derin Salata Kasesi</div><div class="product-price">200 TL</div><div class="product-source"><span class="source-file">01.03.2026</span><span class="source-page">Sayfa 6</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/kJi-7k-NrfYprrV')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Borosilikat Cam 6'lı Üzüm Bardak</div><div class="product-price">200 TL</div><div class="product-source"><span class="source-file">01.03.2026</span><span class="source-page">Sayfa 9</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/kJi-7k-NrfYprrV')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Paşabahçe 4'lü Echo Kase</div><div class="product-price">150 TL</div><div class="product-source"><span class="source-file">08.03.2026</span><span class="source-page">Sayfa 10</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/mH1aKGDMnU1NtpM')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Paşabahçe Frezya 4'lü Kase</div><div class="product-price">150 TL</div><div class="product-source"><span class="source-file">08.03.2026</span><span class="source-page">Sayfa 12</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/mH1aKGDMnU1NtpM')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">LAV 18 Parça Su Takımı</div><div class="product-price">350 TL</div><div class="product-source"><span class="source-file">12.03.2026</span><span class="source-page">Sayfa 7</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/0cWje2C6-1ucJMG')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Paşabahçe Vefa 6'lı Çay Bardağı</div><div class="product-price">100 TL</div><div class="product-source"><span class="source-file">09.03.2026</span><span class="source-page">Sayfa 22</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/NBsq2Mm-hks8xbl')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">LAV 12 Parça Çay Seti</div><div class="product-price">100 TL</div><div class="product-source"><span class="source-file">09.03.2026</span><span class="source-page">Sayfa 25</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/NBsq2Mm-hks8xbl')">📋 Linki Kopyala</button></div>
+    </div>
+  </div>
+
+  <!-- BORCAM -->
+  <div class="category-section" data-cat="borcam" style="animation-delay:0.5s">
+    <div class="category-header">
+      <div class="cat-icon">🫙</div>
+      <span class="cat-title">Borcam</span>
+      <span class="cat-count">5 ürün</span>
+    </div>
+    <div class="product-grid">
+      <div class="product-card"><div class="product-name">Oval Borcam</div><div class="product-price">300 TL</div><div class="product-source"><span class="source-file">Insta Story kopyası (Korkmaz)</span><span class="source-page">Sayfa 2</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/vQmqsiVvJ1WG5pc')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Paşabahçe İkili Yuvarlak Borcam</div><div class="product-price">300 TL</div><div class="product-source"><span class="source-file">Insta Story kopyası (Korkmaz)</span><span class="source-page">Sayfa 3</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/vQmqsiVvJ1WG5pc')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Broart İkili Borcam</div><div class="product-price">200 TL</div><div class="product-source"><span class="source-file">Insta Story kopyası (Korkmaz)</span><span class="source-page">Sayfa 4</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/vQmqsiVvJ1WG5pc')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Paşabahçe Madlen</div><div class="product-price">400 TL</div><div class="product-source"><span class="source-file">Insta Story kopyası (Korkmaz)</span><span class="source-page">Sayfa 5</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/vQmqsiVvJ1WG5pc')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">İkili Premium Dikdörtgen Borcam</div><div class="product-price">600 TL</div><div class="product-source"><span class="source-file">Insta Story kopyası (Korkmaz)</span><span class="source-page">Sayfa 7</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/vQmqsiVvJ1WG5pc')">📋 Linki Kopyala</button></div>
+    </div>
+  </div>
+
+  <!-- EPİLASYON -->
+  <div class="category-section" data-cat="epilasyon" style="animation-delay:0.55s">
+    <div class="category-header">
+      <div class="cat-icon">✨</div>
+      <span class="cat-title">Epilasyon Cihazı</span>
+      <span class="cat-count">3 ürün</span>
+    </div>
+    <div class="product-grid">
+      <div class="product-card"><div class="product-name">Goldmaster Peri Epilasyon Cihazı</div><div class="product-price">1.200 TL</div><div class="product-source"><span class="source-file">28.02.2026</span><span class="source-page">Sayfa 4</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/yYeNe28StCFfK0j')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Braun Epilasyon Cihazı Tek Başlıklı</div><div class="product-price">1.750 TL</div><div class="product-source"><span class="source-file">28.02.2026</span><span class="source-page">Sayfa 5</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/yYeNe28StCFfK0j')">📋 Linki Kopyala</button></div>
+      <div class="product-card"><div class="product-name">Braun Epilasyon Cihazı Çift Başlıklı</div><div class="product-price">2.000 TL</div><div class="product-source"><span class="source-file">28.02.2026</span><span class="source-page">Sayfa 6</span></div><button class="canva-link" onclick="copyLink('https://www.canva.com/d/yYeNe28StCFfK0j')">📋 Linki Kopyala</button></div>
+    </div>
+  </div>
+
+  <div class="no-results" id="noResults">Bu kriterlere uyan ürün bulunamadı.</div>
+</main>
+
+<div class="copy-toast" id="toast">📋 Link kopyalandı!</div>
+
+<footer>Mavi Zuccaciye — Eski Paylaşımlar Kategori Haritası &nbsp;|&nbsp; 18 tasarım, 11 kategori</footer>
+
+<script>
+  function copyLink(url) {
+    navigator.clipboard.writeText(url).then(() => {
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    });
+  }
+
+  function filterCat(cat, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const sections = document.querySelectorAll('.category-section');
+    sections.forEach(s => {
+      s.style.display = (cat === 'all' || s.dataset.cat === cat) ? '' : 'none';
+    });
+    searchFilter();
+  }
+
+  document.getElementById('searchInput').addEventListener('input', searchFilter);
+
+  function searchFilter() {
+    const q = document.getElementById('searchInput').value.toLowerCase().trim();
+    let anyVisible = false;
+    document.querySelectorAll('.category-section').forEach(sec => {
+      if (sec.style.display === 'none') return;
+      const cards = sec.querySelectorAll('.product-card');
+      let secVisible = false;
+      cards.forEach(card => {
+        const text = card.textContent.toLowerCase();
+        const match = !q || text.includes(q);
+        card.style.display = match ? '' : 'none';
+        if (match) secVisible = true;
+      });
+      sec.style.display = secVisible ? '' : 'none';
+      if (secVisible) anyVisible = true;
+    });
+    document.getElementById('noResults').style.display = anyVisible ? 'none' : 'block';
+  }
+</script>
+</body>
+</html>
